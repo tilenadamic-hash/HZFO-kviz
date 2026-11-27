@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HŽFO kviz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --ink:#1b2333; --muted:#5d6b82; --line:#dde3ee;
+  --accent:#2563eb; --accent-ink:#ffffff; --accent-soft:#e6eeff;
+  --ok:#15803d; --ok-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fee2e2; --warn:#b45309;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1420; --card:#171e2d; --ink:#e7ecf5; --muted:#9aa7bd; --line:#2a3447;
+  --accent:#6b9bff; --accent-ink:#0b1020; --accent-soft:#1d2a47;
+  --ok:#4ade80; --ok-soft:#14321f; --bad:#f87171; --bad-soft:#3a1717; --warn:#fbbf24;
+  --shadow:none; } }
+:root[data-theme="dark"]{
+  --bg:#0f1420; --card:#171e2d; --ink:#e7ecf5; --muted:#9aa7bd; --line:#2a3447;
+  --accent:#6b9bff; --accent-ink:#0b1020; --accent-soft:#1d2a47;
+  --ok:#4ade80; --ok-soft:#14321f; --bad:#f87171; --bad-soft:#3a1717; --warn:#fbbf24; --shadow:none; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+header h1{font-size:1.35rem;margin:0}
+header h1 small{display:block;font-size:.8rem;font-weight:500;color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.ghost{background:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.topic h3{margin:0 0 4px;font-size:1rem}
+.topic p{margin:0 0 12px;color:var(--muted);font-size:.85rem}
+.topic .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.badge{font-size:.75rem;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.hero .card h2{margin:0 0 6px;font-size:1.1rem}
+.hero .card p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+h2.sec{font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:26px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:.82rem;background:var(--bg);cursor:pointer;user-select:none}
+.chip input{accent-color:var(--accent)}
+label.num{font-size:.9rem;color:var(--muted)}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 16px}
+.progress>div{height:100%;background:var(--accent);transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.qtext{font-size:1.12rem;font-weight:600;margin:6px 0 14px}
+.answers{display:grid;gap:8px}
+.ans{text-align:left;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:flex-start}
+.ans .k{flex:0 0 26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.ans.ok{background:var(--ok-soft);border-color:var(--ok)}
+.ans.bad{background:var(--bad-soft);border-color:var(--bad)}
+.ans.ok .k{background:var(--ok);color:var(--card)} .ans.bad .k{background:var(--bad);color:var(--card)}
+.expl{margin-top:12px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:8px;font-size:.92rem}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.score{font-size:2.6rem;font-weight:700;margin:4px 0}
+.review{margin-top:16px;display:grid;gap:10px}
+.review .item{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.review .item.w{border-left:4px solid var(--bad)} .review .item.r{border-left:4px solid var(--ok)}
+.review .q{font-weight:600;margin-bottom:4px}
+.review .y{color:var(--bad)} .review .c{color:var(--ok)}
+.review .e{color:var(--muted);font-size:.88rem;margin-top:4px}
+.hidden{display:none}
+.tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+@media (max-width:640px){.hero{grid-template-columns:1fr} .qtext{font-size:1.02rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>HŽFO kviz<small>Higiena živali, fiziologija prehrane in okoljsko upravljanje</small></h1>
+  <button class="ghost" id="themeBtn" title="Preklopi temo">◐</button>
+</header>
+
+<main id="home">
+  <div class="hero">
+    <div class="card">
+      <h2>🎓 Veliki kviz – vse snovi</h2>
+      <p>Mešana vprašanja iz vseh poglavij, enakomerno razporejena po temah.</p>
+      <div class="opts"><label class="num">Število vprašanj:
+        <select id="bigN"><option>20</option><option selected>40</option><option>60</option><option value="999">vsa</option></select></label></div>
+      <button class="primary" id="bigBtn">Začni veliki kviz</button>
+    </div>
+    <div class="card">
+      <h2>🎲 Generiraj nov kviz</h2>
+      <p>Izberi teme – vsakič nov naključen izbor vprašanj, premešani odgovori in sveže izračunane računske naloge.</p>
+      <div class="opts" id="genTopics"></div>
+      <div class="opts"><label class="num">Vprašanj:
+        <select id="genN"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
+        <label class="chip"><input type="checkbox" id="genWrong"> samo prej napačna</label></div>
+      <button class="primary" id="genBtn">Generiraj kviz</button>
+    </div>
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><b>📖 Učna skripta (PDF)</b><div style="color:var(--muted);font-size:.88rem">Vsa teorija v 14 poglavjih, z barvno označenimi ključnimi pojmi.</div></div>
+    <a href="HZFO_skripta.pdf" target="_blank" rel="noopener"><button>Odpri skripto</button></a>
+  </div>
+  <h2 class="sec">Kvizi po poglavjih</h2>
+  <div class="grid" id="topics"></div>
+</main>
+
+<main id="quiz" class="hidden">
+  <div class="card">
+    <div class="qmeta"><span id="qTitle"></span><span id="qCount"></span></div>
+    <div class="progress"><div id="qBar"></div></div>
+    <span class="tag" id="qTopic"></span>
+    <div class="qtext" id="qText"></div>
+    <div class="answers" id="qAns"></div>
+    <div class="expl hidden" id="qExpl"></div>
+    <div class="nav">
+      <button id="quitBtn" class="ghost">✕ Prekini</button>
+      <button id="nextBtn" class="primary" disabled>Naprej →</button>
+    </div>
+  </div>
+</main>
+
+<main id="result" class="hidden">
+  <div class="card">
+    <div class="qmeta"><span id="rTitle"></span><span></span></div>
+    <div class="score" id="rScore"></div>
+    <div id="rMsg" style="color:var(--muted)"></div>
+    <div class="nav" style="justify-content:flex-start;flex-wrap:wrap">
+      <button class="primary" id="againBtn">🎲 Nov kviz (isti nabor)</button>
+      <button id="retryWrongBtn">Ponovi napačne</button>
+      <button id="homeBtn" class="ghost">← Domov</button>
+    </div>
+  </div>
+  <div class="review" id="rReview"></div>
+</main>
+</div>
+
+<script src="questions.js"></script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+// theme
+const root=document.documentElement;
+const savedTheme=store.get('hzfo-theme',null); if(savedTheme) root.dataset.theme=savedTheme;
+$('#themeBtn').onclick=()=>{ const dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark?'light':'dark'; store.set('hzfo-theme',root.dataset.theme); };
+
+const TOPICS = window.HZFO_TOPICS, BANK = window.HZFO_BANK, GENS = window.HZFO_GENERATORS || [];
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const keyOf = q => q.t+'|'+q.q;
+let wrongSet = new Set(store.get('hzfo-wrong',[]));
+const best = store.get('hzfo-best',{});
+
+function bankFor(topicIds){ return BANK.filter(q=>topicIds.includes(q.t)); }
+function genFor(topicIds){ return GENS.filter(g=>topicIds.includes(g.t)); }
+
+// build a quiz: balanced across topics, includes generated numeric tasks
+function buildQuiz(topicIds, n, onlyWrong){
+  let pool = bankFor(topicIds);
+  if(onlyWrong){ pool = pool.filter(q=>wrongSet.has(keyOf(q))); }
+  const gens = onlyWrong ? [] : genFor(topicIds);
+  const byTopic = {}; pool.forEach(q=>(byTopic[q.t]=byTopic[q.t]||[]).push(q));
+  Object.keys(byTopic).forEach(t=>byTopic[t]=shuffle(byTopic[t]));
+  const out=[]; const total=Math.min(n, pool.length + (gens.length?Math.ceil(n*0.15):0));
+  // ~15% generated numeric questions
+  let nGen = gens.length ? Math.min(Math.max(1,Math.round(total*0.15)), total) : 0;
+  for(let i=0;i<nGen;i++){ out.push(gens[rnd(gens.length)].make()); }
+  const ts = shuffle(Object.keys(byTopic)); let idx=0, guard=0;
+  while(out.length<total && guard<100000){ const t=ts[idx%ts.length]; idx++; guard++;
+    if(byTopic[t].length) out.push(byTopic[t].pop()); else if(ts.every(x=>!byTopic[x].length)) break; }
+  return shuffle(out).map(q=>{ const opts=shuffle([{x:q.a,c:true},...q.w.map(x=>({x,c:false}))]); return {...q,opts}; });
+}
+
+let cur=null;
+function show(id){ ['#home','#quiz','#result'].forEach(s=>$(s).classList.toggle('hidden',s!=='#'+id)); window.scrollTo(0,0); }
+function start(title, topicIds, n, onlyWrong, id){
+  const qs = buildQuiz(topicIds,n,onlyWrong);
+  if(!qs.length){ alert(onlyWrong?'Ni shranjenih napačnih vprašanj za izbrane teme. 🎉':'Za izbrane teme ni vprašanj.'); return; }
+  cur={title,topicIds,n,onlyWrong,id,qs,i:0,answers:[]}; show('quiz'); render();
+}
+function render(){
+  const q=cur.qs[cur.i];
+  $('#qTitle').textContent=cur.title; $('#qCount').textContent=(cur.i+1)+' / '+cur.qs.length;
+  $('#qBar').style.width=(cur.i/cur.qs.length*100)+'%';
+  $('#qTopic').textContent=(TOPICS.find(t=>t.id===q.t)||{}).name||'';
+  $('#qText').textContent=q.q;
+  const box=$('#qAns'); box.innerHTML='';
+  q.opts.forEach((o,k)=>{ const b=document.createElement('button'); b.className='ans';
+    b.innerHTML='<span class="k">'+'ABCDEF'[k]+'</span><span></span>'; b.lastChild.textContent=o.x;
+    b.onclick=()=>pick(k); box.appendChild(b); });
+  $('#qExpl').classList.add('hidden'); $('#nextBtn').disabled=true;
+  $('#nextBtn').textContent = cur.i===cur.qs.length-1 ? 'Rezultat →' : 'Naprej →';
+}
+function pick(k){
+  const q=cur.qs[cur.i]; if(cur.answers[cur.i]!==undefined) return;
+  cur.answers[cur.i]=k; const ok=q.opts[k].c;
+  [...$('#qAns').children].forEach((b,j)=>{ b.disabled=true; if(q.opts[j].c) b.classList.add('ok'); else if(j===k) b.classList.add('bad'); });
+  if(!q.gen){ ok?wrongSet.delete(keyOf(q)):wrongSet.add(keyOf(q)); store.set('hzfo-wrong',[...wrongSet]); }
+  const ex=$('#qExpl'); ex.textContent=(ok?'✔ Pravilno. ':'✘ Napačno. ')+(q.e||('Pravilen odgovor: '+q.a)); ex.classList.remove('hidden');
+  $('#nextBtn').disabled=false;
+}
+$('#nextBtn').onclick=()=>{ if(cur.i<cur.qs.length-1){cur.i++;render();} else finish(); };
+$('#quitBtn').onclick=()=>{ if(confirm('Prekinem kviz?')) { renderHome(); show('home'); } };
+document.addEventListener('keydown',e=>{ if($('#quiz').classList.contains('hidden')) return;
+  const k='abcdef'.indexOf(e.key.toLowerCase()); const n='123456'.indexOf(e.key);
+  const i = k>=0?k:n; if(i>=0 && i<cur.qs[cur.i].opts.length) pick(i);
+  if(e.key==='Enter' && !$('#nextBtn').disabled) $('#nextBtn').click(); });
+
+function finish(){
+  const right=cur.qs.filter((q,i)=>q.opts[cur.answers[i]]?.c).length, tot=cur.qs.length, pct=Math.round(right/tot*100);
+  if(cur.id){ best[cur.id]=Math.max(best[cur.id]||0,pct); store.set('hzfo-best',best); }
+  $('#rTitle').textContent=cur.title; $('#rScore').textContent=right+' / '+tot+'  ('+pct+' %)';
+  $('#rMsg').textContent = pct>=90?'Odlično – pripravljen/a na izpit! 🏆': pct>=70?'Zelo dobro, še malo ponavljanja. 👍': pct>=50?'Solidno, pojdi še enkrat čez napačne odgovore.':'Preberi poglavje v skripti in poskusi znova. 📖';
+  const rv=$('#rReview'); rv.innerHTML='';
+  cur.qs.forEach((q,i)=>{ const ok=q.opts[cur.answers[i]]?.c; const d=document.createElement('div'); d.className='item '+(ok?'r':'w');
+    const add=(cls,txt)=>{const s=document.createElement('div'); s.className=cls; s.textContent=txt; d.appendChild(s);};
+    add('q',(i+1)+'. '+q.q); if(!ok) add('y','Tvoj odgovor: '+(q.opts[cur.answers[i]]?.x||'—')); add('c','Pravilno: '+q.a); if(q.e) add('e',q.e); rv.appendChild(d); });
+  $('#retryWrongBtn').disabled = right===tot;
+  show('result');
+}
+$('#againBtn').onclick=()=>start(cur.title,cur.topicIds,cur.n,cur.onlyWrong,cur.id);
+$('#retryWrongBtn').onclick=()=>{ const wrong=cur.qs.filter((q,i)=>!q.opts[cur.answers[i]]?.c);
+  cur={...cur,title:'Ponavljanje napačnih',qs:shuffle(wrong).map(q=>({...q,opts:shuffle(q.opts)})),i:0,answers:[],id:null}; show('quiz'); render(); };
+$('#homeBtn').onclick=()=>{ renderHome(); show('home'); };
+
+function renderHome(){
+  const g=$('#topics'); g.innerHTML='';
+  TOPICS.forEach(t=>{ const n=BANK.filter(q=>q.t===t.id).length + (GENS.some(x=>x.t===t.id)?1:0); if(!n) return;
+    const c=document.createElement('div'); c.className='card topic';
+    c.innerHTML='<h3></h3><p></p><div class="row"><span class="badge"></span><button class="primary">Začni kviz</button></div>';
+    c.querySelector('h3').textContent=t.num+'. '+t.name; c.querySelector('p').textContent=t.desc;
+    c.querySelector('.badge').textContent=BANK.filter(q=>q.t===t.id).length+' vprašanj'+(best[t.id]!=null?' · najboljše '+best[t.id]+' %':'');
+    c.querySelector('button').onclick=()=>start(t.num+'. '+t.name,[t.id],15,false,t.id); g.appendChild(c); });
+  const gt=$('#genTopics'); if(!gt.children.length){ TOPICS.forEach(t=>{ if(!BANK.some(q=>q.t===t.id)) return; const l=document.createElement('label'); l.className='chip';
+    l.innerHTML='<input type="checkbox" checked value="'+t.id+'"> '; l.appendChild(document.createTextNode(t.short||t.name)); gt.appendChild(l); }); }
+}
+$('#bigBtn').onclick=()=>start('Veliki kviz – vse snovi',TOPICS.map(t=>t.id),+$('#bigN').value,false,'big');
+$('#genBtn').onclick=()=>{ const ids=[...document.querySelectorAll('#genTopics input:checked')].map(i=>i.value);
+  if(!ids.length){alert('Izberi vsaj eno temo.');return;} start('Generiran kviz',ids,+$('#genN').value,$('#genWrong').checked,null); };
+renderHome();
+})();
+</script>
+</body>
+</html>
